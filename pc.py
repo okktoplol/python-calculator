@@ -3,15 +3,54 @@
 # pc - python calculator
 # supports parsing files
 
+import tkinter as tk
+from tkinter import ttk
+from tkinter import scrolledtext
+from tkinter import filedialog as fd
+
 # TODO: gui, file parsing
 
 class PythonCalculator:
     def __init__(self):
-        pass
+        self.root = tk.Tk()
+        self.output_text_buffer = ""
+        self.create_window()
+
+    def create_window(self):
+        self.root.grid_rowconfigure(0, weight=1)
+        self.root.grid_columnconfigure(0, weight=1)
+        
+        frm = ttk.Frame(self.root, padding=10)
+        frm.grid()
+        ttk.Label(frm, text="python calculator").grid(column=1, row=0)
+        ttk.Label(frm, text="enter expression: ").grid(column=0, row=2)
+        expression: tk.Entry = ttk.Entry(frm, width=25)
+        expression.grid(column=1, row=2, columnspan=2)
+        ttk.Button(frm, text="import file", command=lambda: self.parse_file()).grid(column=0, row=3)
+        ttk.Button(frm, text="solve", command=lambda: self.calculate(expression.get())).grid(column=1, row=3)
+        ttk.Button(frm, text="write to file", command=lambda: self.write_output_to_file()).grid(column=2, row=3)
+
+        self.output_text = scrolledtext.ScrolledText(frm, background="white", height=5, width=40)
+        self.output_text.grid(column=0, columnspan=3, row=4, rowspan=2)
+        
+        self.root.mainloop()
+
+    # calculates the expression and sets output text to the result
+    def calculate(self, expression: str):
+        result = self.parse_expression(expression)
+        self.output_text.insert("1.0", expression + " = " + str(result) + "\n")
+
+    def write_output_to_file(self):
+        filename = fd.asksaveasfilename()
+        with open(filename, "a+") as contents:
+            contents.writelines(self.output_text.get("1.0", "end"))
 
     # file: path to a file
-    def parse_file(self, file: str):
-        pass
+    def parse_file(self):
+        filename = fd.askopenfilename()
+        with open(filename, "r") as contents:
+            for line in contents:
+                self.calculate(line.strip())
 
     # parses a single expression
     def parse_expression(self, expression: str) -> float:
@@ -45,8 +84,6 @@ class PythonCalculator:
                     stack[-1].append(float(token_builder))
                     token_builder = ""
                     
-                new_list = []
-                
                 stack.append([]) # new parenthesis
 
                 expect_value = True
@@ -140,6 +177,3 @@ class PythonCalculator:
 
 if __name__ == "__main__":
     p = PythonCalculator()
-
-    print(p.parse_expression("2*-3"))
-    
