@@ -28,7 +28,7 @@ class PythonCalculator:
         expression.grid(column=1, row=2, columnspan=2)
         ttk.Button(frm, text="import file", command=lambda: self.parse_file()).grid(column=0, row=3)
         ttk.Button(frm, text="solve", command=lambda: self.calculate(expression.get())).grid(column=1, row=3)
-        ttk.Button(frm, text="write to file", command=lambda: self.write_output_to_file()).grid(column=2, row=3)
+        ttk.Button(frm, text="export file", command=lambda: self.write_output_to_file()).grid(column=2, row=3)
 
         self.output_text = scrolledtext.ScrolledText(frm, background="white", height=5, width=40)
         self.output_text.grid(column=0, columnspan=3, row=4, rowspan=2)
