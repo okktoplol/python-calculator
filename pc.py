@@ -8,8 +8,6 @@ from tkinter import ttk
 from tkinter import scrolledtext
 from tkinter import filedialog as fd
 
-# TODO: gui, file parsing
-
 class PythonCalculator:
     def __init__(self):
         self.root = tk.Tk()
@@ -22,14 +20,18 @@ class PythonCalculator:
         
         frm = ttk.Frame(self.root, padding=10)
         frm.grid()
+        
         ttk.Label(frm, text="python calculator").grid(column=1, row=0)
         ttk.Label(frm, text="enter expression: ").grid(column=0, row=2)
+        
         expression: tk.Entry = ttk.Entry(frm, width=25)
         expression.grid(column=1, row=2, columnspan=2)
+        
         ttk.Button(frm, text="import file", command=lambda: self.parse_file()).grid(column=0, row=3)
         ttk.Button(frm, text="solve", command=lambda: self.calculate(expression.get())).grid(column=1, row=3)
         ttk.Button(frm, text="export file", command=lambda: self.write_output_to_file()).grid(column=2, row=3)
 
+        # used scrolledtext to allow scrolling, which is unsupported by normal entries and labels
         self.output_text = scrolledtext.ScrolledText(frm, background="white", height=5, width=40)
         self.output_text.grid(column=0, columnspan=3, row=4, rowspan=2)
         
@@ -40,17 +42,18 @@ class PythonCalculator:
         result = self.parse_expression(expression)
         self.output_text.insert("1.0", expression + " = " + str(result) + "\n")
 
+    # both methods pick files with tkinter's filedialog, which should be system independent
     def write_output_to_file(self):
         filename = fd.asksaveasfilename()
         with open(filename, "a+") as contents:
             contents.writelines(self.output_text.get("1.0", "end"))
 
-    # file: path to a file
     def parse_file(self):
         filename = fd.askopenfilename()
         with open(filename, "r") as contents:
             for line in contents:
-                self.calculate(line.strip())
+                self.calculate(line.strip()) # separate by \n
+    # ---
 
     # parses a single expression
     def parse_expression(self, expression: str) -> float:
@@ -128,7 +131,7 @@ class PythonCalculator:
         return self.solve(stack[0])
 
     def solve(self, tokens: list) -> float:
-        # tokens looks like [1, '+', 2, '*', 3]
+        # tokens looks like [1.0, '+', 2.0, '*', 3.0]
         if len(tokens) == 0:
             raise ValueError("empty expression")
         if len(tokens) == 1:
